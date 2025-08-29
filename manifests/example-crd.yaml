@@ -1,0 +1,102 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: examples.gooddata.com
+  labels:
+    app: kopf-test-operator
+spec:
+  group: gooddata.com
+  versions:
+  - name: v1
+    served: true
+    storage: true
+    schema:
+      openAPIV3Schema:
+        type: object
+        properties:
+          spec:
+            type: object
+            properties:
+              name:
+                type: string
+                description: "The name of the example resource"
+              description:
+                type: string
+                description: "Description of what this example does"
+              replicas:
+                type: integer
+                minimum: 1
+                maximum: 10
+                default: 1
+                description: "Number of replicas for this example"
+              config:
+                type: object
+                description: "Configuration parameters for the example"
+                properties:
+                  enabled:
+                    type: boolean
+                    default: true
+                    description: "Whether this example is enabled"
+                  timeout:
+                    type: integer
+                    minimum: 1
+                    maximum: 3600
+                    default: 30
+                    description: "Timeout in seconds"
+                  environment:
+                    type: string
+                    enum: ["development", "staging", "production"]
+                    default: "development"
+                    description: "Target environment"
+            required:
+            - name
+          status:
+            type: object
+            x-kubernetes-preserve-unknown-fields: true
+            description: "Status of the Example resource"
+            properties:
+              phase:
+                type: string
+                description: "Current phase of the resource"
+              message:
+                type: string
+                description: "Human-readable status message"
+              createdAt:
+                type: string
+                format: date-time
+                description: "Timestamp when the resource was created"
+              updatedAt:
+                type: string
+                format: date-time
+                description: "Timestamp when the resource was last updated"
+              resumedAt:
+                type: string
+                format: date-time
+                description: "Timestamp when the resource was resumed"
+              observedGeneration:
+                type: integer
+                description: "The generation observed by the operator"
+    additionalPrinterColumns:
+    - name: Phase
+      type: string
+      description: Current phase of the Example
+      jsonPath: .status.phase
+    - name: Replicas
+      type: integer
+      description: Number of replicas
+      jsonPath: .spec.replicas
+    - name: Environment
+      type: string
+      description: Target environment
+      jsonPath: .spec.config.environment
+    - name: Age
+      type: date
+      jsonPath: .metadata.creationTimestamp
+  scope: Namespaced
+  names:
+    plural: examples
+    singular: example
+    kind: Example
+    shortNames:
+    - ex
+    - exam

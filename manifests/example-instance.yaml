@@ -1,0 +1,17 @@
+---
+apiVersion: gooddata.com/v1
+kind: Example
+metadata:
+  name: my-example
+  namespace: default
+  labels:
+    app: kopf-test
+    component: example
+spec:
+  name: "My First Example"
+  description: "This is an example resource managed by the kopf operator"
+  replicas: 3
+  config:
+    enabled: true
+    timeout: 60
+    environment: development
